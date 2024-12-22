@@ -12,6 +12,8 @@ OWNER = int(os.environ.get("OWNER", "7376514183"))
 
 LOG = int(os.environ.get("LOG", "1"))
 
+PORT = os.environ.get("PORT", "8080")
+
 # UPDATE_GRP = , # bot sat group
 
 # auth_chats = []
