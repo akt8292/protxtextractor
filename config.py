@@ -4,13 +4,13 @@ API_ID = 25318125
 
 API_HASH = os.environ.get("API_HASH", "b29fb6a928e8b8a3308f8c2d3ba9cfb0")
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "8012673189:AAFyG4TRkK_N33ngPA-12DEhEW_Xfi6sBBI")
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "7959445535:AAH6cQtHpNBDfx8b8MGkdrxeM3imLZ1LFHg")
 
 PASS_DB = int(os.environ.get("PASS_DB", "721"))
 
 OWNER = int(os.environ.get("OWNER", "7376514183"))
 
-LOG = int(os.environ.get("LOG", "0"))
+LOG = int(os.environ.get("LOG", "1"))
 
 # UPDATE_GRP = , # bot sat group
 
