@@ -34,70 +34,20 @@ bot = Client("bot",
              #bot_token= os.environ.get("BOT_TOKEN"),
              api_id=API_ID,
              api_hash=API_HASH)
-auth_users = []
-#romeo  
+auth_users = list(ADMINS)
 
 owner_id = OWNER
-# Extras 
+# Extras
 failed_links = []  # List to store failed links
-fail_cap =f"**➜ This file Contain Failed Downloads while Downloding \n You Can Retry them one more time **"
+fail_cap = f"**➜ This file Contain Failed Downloads while Downloding \n You Can Retry them one more time **"
 
-# counter 
+# counter
 global videocount, pdfcount  # Declare videocount and pdfcount as global variables
 
-#url var 
+# url var
 pwdl = os.environ.get("api")
 
 processing_request = False  # Variable to track if a request is being processed
-
-
-keyboard = InlineKeyboardMarkup(
-    [
-        [
-            InlineKeyboardButton(
-                text="👨🏻‍💻 Devloper",
-                url="https://t.me/LP_LUCIFER",
-            ),
-            InlineKeyboardButton(
-                text="❣️ GITHUB",
-                url="https://t.me/LP_YAGAMI",
-            ),
-        ],
-        [
-            InlineKeyboardButton(
-                text="🪄 Updates Channel",
-                url="https://t.me/PAVEL",
-            ),
-            
-        ],
-    ]
-)
-
-
-
-Busy = InlineKeyboardMarkup(
-    [
-        [
-            InlineKeyboardButton(
-                text="👨🏻‍💻 Devloper",
-                url="https://t.me/LP_LUCIFER",
-            ),
-            InlineKeyboardButton(
-                text="❣️ GITHUB",
-                url="https://t.me/LP_YAGAMI",
-            ),
-        ],
-        [
-            InlineKeyboardButton(
-                text="Join to Check My Status ",
-                url="https://t.me/LP_LUCIFER",
-            ),
-            
-        ],
-    ]
-)
-
-
 @bot.on_message(filters.command(["logs"]) )
 async def send_logs(bot: Client, m: Message):
     try:
@@ -127,17 +77,15 @@ image_urls = [
 async def start_command(bot: Client, message: Message):
     # Choose a random image URL from the list
     random_image_url = random.choice(image_urls)
-    
-    
+
     # Caption for the image
-    caption = f"**𝐇𝐞𝐥𝐥𝐨 𝐃𝐞𝐚𝐫  👋!\n\n➠ 𝐈 𝐚𝐦 𝐚 𝐓𝐞𝐱𝐭 𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝𝐞𝐫 𝐁𝐨𝐭 𝐌𝐚𝐝𝐞 𝐖𝐢𝐭𝐡 ♥️\n➠ Can Extract Videos & Pdf Form Your Text File and Upload to Telegram\n\n➠ 𝐔𝐬𝐞 /luci 𝐂𝐨𝐦𝐦𝐚𝐧𝐝 𝐓𝐨 𝐃𝐨𝐰𝐧𝐥𝐨𝐚𝐝 𝐅𝐫𝐨𝐦 𝐓𝐗𝐓 𝐅𝐢𝐥𝐞  \n\n➠𝐌𝐚𝐝𝐞 𝐁𝐲: @LP_LUCIFER **\n"
-    
+    caption = "**Hello! 👋\n\nI am a Text Downloader Bot.\nCan extract Videos & PDFs from your text file and upload them to Telegram.\n\nUse /luci command to download from a TXT file.**\n"
+
     # Send the image with the caption
     await bot.send_photo(
         chat_id=message.chat.id,
         photo=random_image_url,
         caption=caption,
-        reply_markup=keyboard
     )
 
 @bot.on_message(filters.command('admin'))
@@ -170,88 +118,53 @@ async def run_bot(bot: Client, m: Message):
 
 
 
-def is_subscription_expired(user_id):
-    with open("Subscription_data.txt", "r") as file:
-        for line in file:
-            data = line.strip().split(", ")
-            if int(data[0]) == user_id:
-                end_date = datetime.datetime.strptime(data[2], "%d-%m-%Y") #%Y-%m-%d
-                today = datetime.datetime.today()
-                return end_date < today
-    return True  # User not found in Subscription_data.txt or no subscription data found
-
-
-
 # Define the myplan command handler
 @bot.on_message(filters.command("myplan"))
 async def myplan_command_handler(bot, message):
     user_id = message.from_user.id
-    with open("Subscription_data.txt", "r") as file:
-        for line in file:
-            data = line.strip().split(", ")
-            if int(data[0]) == user_id:
-                subscription_start = data[1]
-                expiration_date = data[2]
-                today = datetime.datetime.today()
-                if today > datetime.datetime.strptime(expiration_date, "%d-%m-%Y"):
-                    plan = "EXPIRED "
-                    response_text = f"**✨ User ID: {user_id}\n📊 PLAN STAT : {plan}\n\n🔰 Activated on : {subscription_start}\n🧨 Expiration Date: {expiration_date} \n\n 🫰🏼 ACTIVATE YOUR PLAN NOW ! \n⚡️ TO ACTIVATE MESSAGE : @LP_LUCIFER :D **"
-                else:
-                    plan = "ALIVE!"  
-                    response_text = f"**✨ User ID: {user_id}\n📊 PLAN STAT : {plan}\n🔰 Activated on : {subscription_start}\n🧨 Expiration Date: {expiration_date}**"
-                await message.reply(response_text)
-                return
     if user_id in auth_users:
-        await message.reply("YOU HAVE LIFE TIME ACCESS :) ")
+        await message.reply("You are authorized to use this bot.")
     else:
-        await message.reply("No subscription data found for you.")
+        await message.reply("You are not in the authorized admin list.")
 
 
 @bot.on_message(filters.command("stop"))
-async def restart_handler(_, m):
-    
-        if failed_links:
-         error_file_send = await m.reply_text("**📤 Sending you Failed Downloads List Before Stoping   **")
-         with open("failed_downloads.txt", "w") as f:
-          for link in failed_links:
-            f.write(link + "\n")
-    # After writing to the file, send it
-         await m.reply_document(document="failed_downloads.txt", caption=fail_cap)
-         await error_file_send.delete()
-         os.remove(f'failed_downloads.txt')
-         failed_links.clear()
-         processing_request = False  # Reset the processing flag
-         #await m.reply_text("**Note This Is BETA Stage May have Bugs  **")
-         await m.reply_text("🔴**STOPPED**🔴", True)
-         os.execl(sys.executable, sys.executable, *sys.argv)
-        else:
-         processing_request = False  # Reset the processing flag
-         #await m.reply_text("**Note This Is BETA Stage May have Bugs  **")
-         await m.reply_text("🔴**STOPPED**🔴", True)
-         os.execl(sys.executable, sys.executable, *sys.argv)
-   
+async def stop_handler(_, m):
+    global processing_request
+    if failed_links:
+        error_file_send = await m.reply_text("**📤 Sending you Failed Downloads List Before Stoping   **")
+        with open("failed_downloads.txt", "w") as f:
+            for link in failed_links:
+                f.write(link + "\n")
+        await m.reply_document(document="failed_downloads.txt", caption=fail_cap)
+        await error_file_send.delete()
+        os.remove('failed_downloads.txt')
+        failed_links.clear()
+    processing_request = False  # Reset the processing flag
+    await m.reply_text("🔴**STOPPED**🔴", True)
+    os.execl(sys.executable, sys.executable, *sys.argv)
+
 
 @bot.on_message(filters.command("restart"))
 async def restart_handler(_, m):
-   
-     processing_request = False  # Reset the processing flag
-     await m.reply_text("👾**Restarting Bot **👾", True)
-     os.execl(sys.executable, sys.executable, *sys.argv)
-    
+    global processing_request
+    processing_request = False  # Reset the processing flag
+    await m.reply_text("👾**Restarting Bot **👾", True)
+    os.execl(sys.executable, sys.executable, *sys.argv)
+
 
 @bot.on_message(filters.command(["luci"]))
 async def account_login(bot: Client, m: Message):
     global processing_request
     if m.from_user.id not in auth_users:
-            await m.reply_text("** YOU ARE NOT IN ADMIN LIST **",reply_markup=keyboard)
-            return
+        await m.reply_text("**YOU ARE NOT IN ADMIN LIST**")
+        return
 
     if processing_request:
-            await m.reply_text("**🫨 I'm currently processing another request.\n Please try again later.**",reply_markup=Busy)
-            return
+        await m.reply_text("**I'm currently processing another request.\nPlease try again later.**")
+        return
     else:
-        
-        editable = await m.reply_text(f"**➠ 𝐒𝐞𝐧𝐝 𝐌𝐞 𝐘𝐨𝐮𝐫 𝐓𝐗𝐓 𝐅𝐢𝐥𝐞 𝐢𝐧 𝐀 𝐏𝐫𝐨𝐩𝐞𝐫 𝐖𝐚𝐲 \n\n➠ TXT FORMAT : LINK : URL \n➠ 𝐌𝐨𝐝𝐢𝐟𝐢𝐞𝐝 𝐁𝐲:  @LP_LUCIFER **")
+        editable = await m.reply_text("**Send me your TXT file in a proper way.\n\nTXT FORMAT: Name://URL**")
         input: Message = await bot.listen(editable.chat.id)
         editable = await editable.edit(f"**⚙️PROCESSING INPUT.......**")
 
@@ -296,7 +209,7 @@ async def account_login(bot: Client, m: Message):
                     pdfcount += 1 
                 else:
                     videocount += 1
-    await editable.edit(f"**Total links found are : {len(links)}\n┃\n┠ Total Video Count : {videocount}\n┠ Total Pdf Count: {pdfcount}  \n┠ Send From where you want to download initial is  : `1` \n┃\n┠ Send `stop` If don't want to Contine \n┖ Bot By : @LP_LUCIFER**" )
+    await editable.edit(f"**Total links found are : {len(links)}\n┃\n┠ Total Video Count : {videocount}\n┠ Total Pdf Count: {pdfcount}  \n┠ Send From where you want to download initial is  : `1` \n┃\n┠ Send `stop` If don't want to Contine **" )
     input0: Message = await bot.listen(editable.chat.id)
     raw_text = input0.text
     await input0.delete(True)
@@ -339,12 +252,12 @@ async def account_login(bot: Client, m: Message):
     await input2.delete(True)
     
     
-    await editable.edit("**Enter Your Name or send `LUCIFER` for use default**")
+    await editable.edit("**Enter Your Name (or send `no` to leave blank)**")
     input3: Message = await bot.listen(editable.chat.id)
     raw_text3 = input3.text
     await input3.delete(True)
-    if raw_text3 == 'LUCIFER':
-        CR = "@LP_LUCIFER"
+    if raw_text3.lower() == 'no':
+        CR = ""
     else:
         CR = raw_text3
 
@@ -379,7 +292,7 @@ async def account_login(bot: Client, m: Message):
         getstatusoutput(f"wget {thumb} -O thumb1.jpg")
         thumb = "thumb1.jpg"
     else:
-        thumb == "no"
+        thumb = "no"
 
     if len(links) == 1:
         count = 1
@@ -408,7 +321,9 @@ async def account_login(bot: Client, m: Message):
                         url = re.search(r"(https://.*?playlist.m3u8.*?)\"", text).group(1)
 
             elif 'videos.classplusapp' in url:
-             url = requests.get(f'https://api.classplusapp.com/cams/uploader/video/jw-signed-url?url={url}', headers={'x-access-token': 'eyJhbGciOiJIUzM4NCIsInR5cCI6IkpXVCJ9.eyJpZCI6MzgzNjkyMTIsIm9yZ0lkIjoyNjA1LCJ0eXBlIjoxLCJtb2JpbGUiOiI5MTcwODI3NzQyODkiLCJuYW1lIjoiQWNlIiwiZW1haWwiOm51bGwsImlzRmlyc3RMb2dpbiI6dHJ1ZSwiZGVmYXVsdExhbmd1YWdlIjpudWxsLCJjb3VudHJ5Q29kZSI6IklOIiwiaXNJbnRlcm5hdGlvbmFsIjowLCJpYXQiOjE2NDMyODE4NzcsImV4cCI6MTY0Mzg4NjY3N30.hM33P2ai6ivdzxPPfm01LAd4JWv-vnrSxGXqvCirCSpUfhhofpeqyeHPxtstXwe0'}).json()['url']
+             if not CLASSPLUS_TOKEN:
+                 raise ValueError('CLASSPLUS_TOKEN environment variable is not set')
+             url = requests.get(f'https://api.classplusapp.com/cams/uploader/video/jw-signed-url?url={url}', headers={'x-access-token': CLASSPLUS_TOKEN}).json()['url']
 
 
             name1 = links[i][0].replace("\t", "").replace(":", "").replace("/", "").replace("+", "").replace("#", "").replace("|", "").replace("@", "").replace("*", "").replace(".", "").replace("https", "").replace("http", "").strip() 
@@ -442,15 +357,15 @@ async def account_login(bot: Client, m: Message):
             # else
             #     cmd = f'yt-dlp -f "{ytf}+bestaudio" --hls-prefer-ffmpeg --no-keep-video --remux-video mkv "{url}" -o "{name}.%(ext)s"'
 
-            try:   
-                cc = f' **➭ Index » {str(count).zfill(3)} **\n**➭ Title »  {name1}.mkv**\n**➭ 𝐁𝐚𝐭𝐜𝐡 » {b_name} **\n**➭ Quality » {raw_text2}**\n\n✨ **𝐃𝐎𝐖𝐍𝐋𝐎𝐀𝐃𝐄𝐃 𝐁𝐘 : 𝙻𝚄𝙲𝙸𝙵𝙴𝚁 💀**\n**━━━━━━━✦✗✦━━━━━━━**'
-                cc1 = f'**➭ Index » {str(count).zfill(3)} **\n**➭ Title » {name1}.pdf** \n**➭ 𝐁𝐚𝐭𝐜𝐡 »  {b_name}**\n\n✨ **𝐃𝐎𝐖𝐍𝐋𝐎𝐀𝐃𝐄𝐃 𝐁𝐘 : 𝙻𝚄𝙲𝙸𝙵𝙴𝚁 💀**\n**━━━━━━━✦✗✦━━━━━━━**'                            
+            try:
+                downloaded_by = f'\n✨ **Downloaded By : {CR}**' if CR else ''
+                cc = f' **➭ Index » {str(count).zfill(3)} **\n**➭ Title »  {name1}.mkv**\n**➭ 𝐁𝐚𝐭𝐜𝐡 » {b_name} **\n**➭ Quality » {raw_text2}**\n{downloaded_by}\n**━━━━━━━✦✗✦━━━━━━━**'
+                cc1 = f'**➭ Index » {str(count).zfill(3)} **\n**➭ Title » {name1}.pdf** \n**➭ 𝐁𝐚𝐭𝐜𝐡 »  {b_name}**\n{downloaded_by}\n**━━━━━━━✦✗✦━━━━━━━**'
                
                 if "drive" in url:
                     try:
                         ka = await helper.download(url, name)
                         copy = await bot.send_document(chat_id=m.chat.id,document=ka, caption=cc1)
-                        await copy.copy(chat_id = -1002097681261)
                         count+=1
                         os.remove(ka)
                         time.sleep(1)
@@ -496,7 +411,7 @@ async def account_login(bot: Client, m: Message):
                         continue
 
                 else:
-                    prog = await m.reply_text(f"📥 **Downloading **\n\n**➭ Count » {str(count).zfill(3)} **\n**➭ Video Name » ** `{name}`\n**➭ Quality** » `{raw_text2}`\n**➭ Video Url »** NONE OF YOUR BUSINESS\n**➭ Thumbnail »** `{input6.text}` \n\n✨ **Bot Made by @LP_LUCIFER**\n**━━━━━━━✦𝙻𝚄𝙲𝙸𝙵𝙴𝚁✦━━━━━━━**")
+                    prog = await m.reply_text(f"📥 **Downloading **\n\n**➭ Count » {str(count).zfill(3)} **\n**➭ Video Name » ** `{name}`\n**➭ Quality** » `{raw_text2}`\n**➭ Video Url »** NONE OF YOUR BUSINESS\n**➭ Thumbnail »** `{input6.text}` ")
                     time.sleep(2)
                     res_file = await helper.drm_download_video(url,quality, name,key)
                     filename = res_file
@@ -528,7 +443,7 @@ async def account_login(bot: Client, m: Message):
      failed_links.clear()
      os.remove(f'failed_downloads.txt')
     await m.reply_text("⚜Done⚜")
-    await m.reply_text("**Thanks You By AIMERS✨**")
+    await m.reply_text("**Thank You!**")
     processing_request = False  # Reset the processing flag  
 
 

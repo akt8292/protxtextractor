@@ -1,27 +1,25 @@
 import os
+from dotenv import load_dotenv
 
-API_ID = 25318125
+load_dotenv()
 
-API_HASH = os.environ.get("API_HASH", "b29fb6a928e8b8a3308f8c2d3ba9cfb0")
+API_ID = int(os.environ.get("API_ID", "0") or 0)
+API_HASH = os.environ.get("API_HASH", "")
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "")
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "7959445535:AAH6cQtHpNBDfx8b8MGkdrxeM3imLZ1LFHg")
+PASS_DB = int(os.environ.get("PASS_DB", "0") or 0)
+OWNER = int(os.environ.get("OWNER", "0") or 0)
+LOG = int(os.environ.get("LOG", "0") or 0)
+PORT = int(os.environ.get("PORT", "8080") or 8080)
 
-PASS_DB = int(os.environ.get("PASS_DB", "721"))
+PW_TOKEN = os.environ.get("PW_TOKEN", "")
+CLASSPLUS_TOKEN = os.environ.get("CLASSPLUS_TOKEN", "")
 
-OWNER = int(os.environ.get("OWNER", "7376514183"))
-
-LOG = int(os.environ.get("LOG", "1"))
-
-PORT = os.environ.get("PORT", "8080")
-
-# UPDATE_GRP = , # bot sat group
-
-# auth_chats = []
-
-try:
-    ADMINS=[]
-    for x in (os.environ.get("ADMINS", "7376514183").split()):
-        ADMINS.append(int(x))
-except ValueError:
-        raise Exception("Your Admins list does not contain valid integers.")
-ADMINS.append(OWNER)
+_admins_raw = os.environ.get("ADMINS", "").strip()
+ADMINS = [
+    int(uid.strip())
+    for uid in _admins_raw.replace(",", " ").split()
+    if uid.strip().lstrip("-").isdigit()
+]
+if OWNER and OWNER not in ADMINS:
+    ADMINS.append(OWNER)
