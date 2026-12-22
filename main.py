@@ -311,110 +311,88 @@ async def account_login(bot: Client, m: Message):
 
             url = "https://" + V
 
-            if "acecwply" in url:
-                cmd = f'yt-dlp -o "{name}.%(ext)s" -f "bestvideo[height<={raw_text2}]+bestaudio" --hls-prefer-ffmpeg --no-keep-video --remux-video mkv --no-warning "{url}"'
+            name1 = links[i][0].replace("\t", "").replace(":", "").replace("/", "").replace("+", "").replace("#", "").replace("|", "").replace("@", "").replace("*", "").replace(".", "").replace("https", "").replace("http", "").strip()
+            name = f'{name1[:60]}'
 
-            elif "visionias" in url:
+            quality_map = {"1": "720", "2": "480", "3": "360", "4": "240"}
+            res_height = quality_map.get(quality.strip(), quality.strip() if quality.strip().isdigit() else "720")
+
+            if "visionias" in url:
                 async with ClientSession() as session:
                     async with session.get(url, headers={'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9', 'Accept-Language': 'en-US,en;q=0.9', 'Cache-Control': 'no-cache', 'Connection': 'keep-alive', 'Pragma': 'no-cache', 'Referer': 'http://www.visionias.in/', 'Sec-Fetch-Dest': 'iframe', 'Sec-Fetch-Mode': 'navigate', 'Sec-Fetch-Site': 'cross-site', 'Upgrade-Insecure-Requests': '1', 'User-Agent': 'Mozilla/5.0 (Linux; Android 12; RMX2121) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/107.0.0.0 Mobile Safari/537.36', 'sec-ch-ua': '"Chromium";v="107", "Not=A?Brand";v="24"', 'sec-ch-ua-mobile': '?1', 'sec-ch-ua-platform': '"Android"',}) as resp:
                         text = await resp.text()
                         url = re.search(r"(https://.*?playlist.m3u8.*?)\"", text).group(1)
 
             elif 'videos.classplusapp' in url:
-             if not CLASSPLUS_TOKEN:
-                 raise ValueError('CLASSPLUS_TOKEN environment variable is not set')
-             url = requests.get(f'https://api.classplusapp.com/cams/uploader/video/jw-signed-url?url={url}', headers={'x-access-token': CLASSPLUS_TOKEN}).json()['url']
+                if not CLASSPLUS_TOKEN:
+                    raise ValueError('CLASSPLUS_TOKEN environment variable is not set')
+                url = requests.get(f'https://api.classplusapp.com/cams/uploader/video/jw-signed-url?url={url}', headers={'x-access-token': CLASSPLUS_TOKEN}).json()['url']
 
+            if "/master.mpd" in url and "https://sec1.pw.live/" in url:
+                url = url.replace("https://sec1.pw.live/", "https://d1d34p8vz63oiq.cloudfront.net/")
 
-            name1 = links[i][0].replace("\t", "").replace(":", "").replace("/", "").replace("+", "").replace("#", "").replace("|", "").replace("@", "").replace("*", "").replace(".", "").replace("https", "").replace("http", "").strip() 
-            name = f'{name1[:60]}'
-
-            if "/master.mpd" in url :
-                if "https://sec1.pw.live/" in url:
-                    url = url.replace("https://sec1.pw.live/","https://d1d34p8vz63oiq.cloudfront.net/")
-                    print(url)
-                
-            if "/master.mpd" in url:
-                cmd= f" yt-dlp -k --allow-unplayable-formats -f bestvideo.{quality} --fixup never {url} "
-                print("counted")
             if "youtu" in url:
-                ytf = f"b[height<={raw_text2}][ext=mp4]/bv[height<={raw_text2}][ext=mp4]+ba[ext=m4a]/b[ext=mp4]"
+                ytf = f"b[height<={res_height}][ext=mp4]/bv[height<={res_height}][ext=mp4]+ba[ext=m4a]/b[ext=mp4]/b"
             else:
-                ytf = f"bestvideo.{quality}"
+                ytf = f"bestvideo[height<={res_height}]+bestaudio/best[height<={res_height}]/best"
 
-            if "jw-prod" in url:
+            if "acecwply" in url:
+                cmd = f'yt-dlp -o "{name}.%(ext)s" -f "bestvideo[height<={res_height}]+bestaudio/best" --hls-prefer-ffmpeg --no-keep-video --remux-video mkv --no-warning "{url}"'
+            elif "jw-prod" in url:
                 cmd = f'yt-dlp -o "{name}.mp4" "{url}"'
+            elif "m3u8" in url or "livestream" in url:
+                cmd = f'yt-dlp -f "{ytf}" --no-keep-video --remux-video mkv "{url}" -o "{name}.%(ext)s"'
             else:
-                cmd = f'yt-dlp -f "{ytf}" "{url}" -o "{name}.mp4"'
-
-            if "m3u8" or "livestream" in url:
-                cmd = f'yt-dlp -f "{ytf}" --no-keep-video --remux-video mkv "{url}" -o "romeo.mp4"'
-                #cmd = f'yt-dlp -f "{ytf}" "{url}" -o "{name}.%(ext)s"'
-            else: 
-                cmd = f'yt-dlp -f "{ytf}" --no-keep-video --remux-video mkv "{url}" -o "romeo.mp4"'
-                print("counted 2 ")
-            
-            # else
-            #     cmd = f'yt-dlp -f "{ytf}+bestaudio" --hls-prefer-ffmpeg --no-keep-video --remux-video mkv "{url}" -o "{name}.%(ext)s"'
+                cmd = f'yt-dlp -f "{ytf}" --no-keep-video --merge-output-format mp4 "{url}" -o "{name}.%(ext)s"'
 
             try:
                 downloaded_by = f'\n✨ **Downloaded By : {CR}**' if CR else ''
-                cc = f' **➭ Index » {str(count).zfill(3)} **\n**➭ Title »  {name1}.mkv**\n**➭ 𝐁𝐚𝐭𝐜𝐡 » {b_name} **\n**➭ Quality » {raw_text2}**\n{downloaded_by}\n**━━━━━━━✦✗✦━━━━━━━**'
+                cc = f' **➭ Index » {str(count).zfill(3)} **\n**➭ Title »  {name1}**\n**➭ 𝐁𝐚𝐭𝐜𝐡 » {b_name} **\n**➭ Quality » {res_height}p**\n{downloaded_by}\n**━━━━━━━✦✗✦━━━━━━━**'
                 cc1 = f'**➭ Index » {str(count).zfill(3)} **\n**➭ Title » {name1}.pdf** \n**➭ 𝐁𝐚𝐭𝐜𝐡 »  {b_name}**\n{downloaded_by}\n**━━━━━━━✦✗✦━━━━━━━**'
-               
+
                 if "drive" in url:
                     try:
                         ka = await helper.download(url, name)
-                        copy = await bot.send_document(chat_id=m.chat.id,document=ka, caption=cc1)
-                        count+=1
+                        await bot.send_document(chat_id=m.chat.id, document=ka, caption=cc1)
+                        count += 1
                         os.remove(ka)
                         time.sleep(1)
-                    except FloodWait as e: 
+                    except FloodWait as e:
                         await m.reply_text(str(e))
                         time.sleep(e.x)
                         continue
                 elif ".pdf" in url:
                     try:
                         time.sleep(1)
-                    
-                        cmd = f'yt-dlp -o "{name}.pdf" "{url}"'
-                        download_cmd = f"{cmd} -R 25 --fragment-retries 25"
-                        os.system(download_cmd)
+                        pdf_cmd = f'yt-dlp -o "{name}.pdf" "{url}" -R 25 --fragment-retries 25'
+                        os.system(pdf_cmd)
                         time.sleep(1)
-                        #await prog.delete (True)
                         start_time = time.time()
                         reply = await m.reply_text(f"**⚡️ Starting Uploding ...** - `{name}`")
                         time.sleep(1)
-                        if raw_text7 == "custom" :
-                           subprocess.run(['wget', thumb3, '-O', 'pdfthumb.jpg'], check=True)  
-                           thumbnail = "pdfthumb.jpg"
-                           copy = await bot.send_document(chat_id=m.chat.id, document=f'{name}.pdf', caption=cc1, thumb=thumbnail, progress=progress_bar, progress_args=(reply, start_time))
-                           os.remove(thumbnail)
-                        elif thumb == "no" and raw_text7 == "no":
-                        
-                             copy = await bot.send_document(chat_id=m.chat.id, document=f'{name}.pdf', caption=cc1, progress=progress_bar, progress_args=(reply, start_time))
-                        elif raw_text7 == "yes" and thumb != "no":
-                              subprocess.run(['wget', thumb2, '-O', 'thumb1.jpg'], check=True)  # Fixing this line
-                              thumbnail = "thumb1.jpg"
-                              copy = await bot.send_document(chat_id=m.chat.id, document=f'{name}.pdf', caption=cc1,thumb=thumbnail, progress=progress_bar, progress_args=(reply, start_time))
-                        else:
-                            subprocess.run(['wget', thumb2, '-O', 'thumb1.jpg'], check=True)  
+                        if raw_text7 == "custom":
+                            subprocess.run(['wget', thumb3, '-O', 'pdfthumb.jpg'], check=True)
+                            thumbnail = "pdfthumb.jpg"
+                            await bot.send_document(chat_id=m.chat.id, document=f'{name}.pdf', caption=cc1, thumb=thumbnail, progress=progress_bar, progress_args=(reply, start_time))
+                            os.remove(thumbnail)
+                        elif raw_text7 == "yes" and thumb2.startswith(("http://", "https://")):
+                            subprocess.run(['wget', thumb2, '-O', 'thumb1.jpg'], check=True)
                             thumbnail = "thumb1.jpg"
-                            copy = await bot.send_document(chat_id=m.chat.id, document=f'{name}.pdf', caption=cc1, thumb=thumbnail, progress=progress_bar, progress_args=(reply, start_time))
-                        await reply.delete (True)
+                            await bot.send_document(chat_id=m.chat.id, document=f'{name}.pdf', caption=cc1, thumb=thumbnail, progress=progress_bar, progress_args=(reply, start_time))
+                        else:
+                            await bot.send_document(chat_id=m.chat.id, document=f'{name}.pdf', caption=cc1, progress=progress_bar, progress_args=(reply, start_time))
+                        await reply.delete(True)
                         os.remove(f'{name}.pdf')
                         count += 1
                         time.sleep(2)
                     except FloodWait as e:
-                        #await m.reply_text(str(e))
                         time.sleep(e.x)
                         continue
 
                 else:
-                    prog = await m.reply_text(f"📥 **Downloading **\n\n**➭ Count » {str(count).zfill(3)} **\n**➭ Video Name » ** `{name}`\n**➭ Quality** » `{raw_text2}`\n**➭ Video Url »** NONE OF YOUR BUSINESS\n**➭ Thumbnail »** `{input6.text}` ")
+                    prog = await m.reply_text(f"📥 **Downloading**\n\n**➭ Count » {str(count).zfill(3)}**\n**➭ Video Name »** `{name}`\n**➭ Quality »** `{res_height}p`\n**➭ Thumbnail »** `{input6.text}`")
                     time.sleep(2)
-                    res_file = await helper.drm_download_video(url,quality, name,key)
-                    filename = res_file
+                    filename = await helper.download_video(url, cmd, name)
                     await prog.delete(True)
                     time.sleep(1)
                     await helper.send_vid(bot, m, cc, filename, thumb, name, thumb2)

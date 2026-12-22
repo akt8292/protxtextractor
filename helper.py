@@ -84,6 +84,9 @@ def time_name():
     return f"{date} {current_time}.mp4"
 
 
+failed_counter = 0
+
+
 async def download_video(url, cmd, name):
     time.sleep(2)
     download_cmd = f'{cmd} -R infinite --fragment-retries 25 --socket-timeout 50 --external-downloader aria2c --downloader-args "aria2c: -x 16 -j 32" --user-agent "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/96.0.4664.110 Safari/537.36"'
@@ -94,24 +97,16 @@ async def download_video(url, cmd, name):
     if "visionias" in cmd and k.returncode != 0 and failed_counter <= 10:
         failed_counter += 1
         await asyncio.sleep(5)
-        await download_video(url, cmd, name)
+        return await download_video(url, cmd, name)
     failed_counter = 0
-    try:
-        if os.path.isfile(name):
-            return name
-        elif os.path.isfile(f"{name}.webm"):
-            return f"{name}.webm"
-        name = name.split(".")[0]
-        if os.path.isfile(f"{name}.mkv"):
-            return f"{name}.mkv"
-        elif os.path.isfile(f"{name}.mp4"):
-            return f"{name}.mp4"
-        elif os.path.isfile(f"{name}.mp4.webm"):
-            return f"{name}.mp4.webm"
-
-        return name
-    except FileNotFoundError as exc:
-        return os.path.isfile.splitext[0] + "." + "mp4"
+    for candidate in (name, f"{name}.mp4", f"{name}.mkv", f"{name}.webm", f"{name}.mp4.webm"):
+        if os.path.isfile(candidate):
+            return candidate
+    base = name.split(".")[0]
+    for candidate in (f"{base}.mkv", f"{base}.mp4", f"{base}.webm", f"{base}.mp4.webm"):
+        if os.path.isfile(candidate):
+            return candidate
+    raise FileNotFoundError(f"Downloaded video file not found for {name}")
 
 
 
