@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+*.session
+*.session-journal
+downloads/
+thumb1.jpg
+pdfthumb.jpg
+failed_downloads.txt
